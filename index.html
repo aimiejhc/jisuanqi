@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>溶液配制快速计算器</title>
+  <style>
+    :root {
+      --bg: #f7f7f8;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --accent: #2563eb;
+      --accent-light: #eff6ff;
+      --danger: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 32px 18px 48px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .header h1 {
+      margin: 0 0 8px;
+      font-size: 30px;
+      letter-spacing: 0.5px;
+    }
+
+    .header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    }
+
+    .card h2 {
+      margin: 0 0 4px;
+      font-size: 21px;
+    }
+
+    .card .sub {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .field {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 112px;
+      gap: 8px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      height: 42px;
+      padding: 0 11px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 15px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    button {
+      width: 100%;
+      height: 44px;
+      margin-top: 8px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      filter: brightness(0.96);
+    }
+
+    .result {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 14px;
+      background: var(--accent-light);
+      border: 1px solid #bfdbfe;
+      min-height: 94px;
+    }
+
+    .result-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .result-main {
+      font-size: 22px;
+      font-weight: 800;
+      color: #1d4ed8;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .result-detail {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .error {
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    .formula {
+      margin-top: 24px;
+      background: #fff;
+      border: 1px dashed #cbd5e1;
+      border-radius: 16px;
+      padding: 18px 20px;
+      color: #374151;
+      font-size: 14px;
+    }
+
+    .formula h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+    }
+
+    .formula p {
+      margin: 7px 0;
+    }
+
+    .note {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 780px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .header h1 {
+        font-size: 25px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="header">
+      <h1>溶液配制快速计算器</h1>
+      <p>用于快速计算固体称量质量与纯液体移取体积，支持常用单位换算。</p>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h2>固体配制溶液</h2>
+        <p class="sub">已知浓度、摩尔质量和配制体积，计算需要称取的固体质量。</p>
+
+        <div class="field">
+          <label>物质的量浓度 C</label>
+          <div class="row">
+            <input id="solidC" type="number" min="0" step="any" placeholder="例如 0.1" />
+            <select id="solidCUnit">
+              <option value="mol/L">mol/L</option>
+              <option value="mmol/L">mmol/L</option>
+              <option value="umol/L">μmol/L</option>
+              <option value="mol/mL">mol/mL</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>摩尔质量 M</label>
+          <div class="row">
+            <input id="solidM" type="number" min="0" step="any" placeholder="例如 58.44" />
+            <select id="solidMUnit">
+              <option value="g/mol">g/mol</option>
+              <option value="mg/mmol">mg/mmol</option>
+              <option value="kg/mol">kg/mol</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>配制体积 V</label>
+          <div class="row">
+            <input id="solidV" type="number" min="0" step="any" placeholder="例如 100" />
+            <select id="solidVUnit">
+              <option value="mL">mL</option>
+              <option value="L">L</option>
+              <option value="uL">μL</option>
+            </select>
+          </div>
+        </div>
+
+        <button onclick="calcSolid()">计算称取质量</button>
+
+        <div class="result" id="solidResult">
+          <div class="result-title">结果</div>
+          <div class="result-main">--</div>
+          <div class="result-detail">公式：m = C × V × M</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>纯液体配制溶液</h2>
+        <p class="sub">已知目标浓度、摩尔质量、密度和配制体积，计算需要吸取的纯液体体积。</p>
+
+        <div class="field">
+          <label>物质的量浓度 C</label>
+          <div class="row">
+            <input id="liquidC" type="number" min="0" step="any" placeholder="例如 0.1" />
+            <select id="liquidCUnit">
+              <option value="mol/L">mol/L</option>
+              <option value="mmol/L">mmol/L</option>
+              <option value="umol/L">μmol/L</option>
+              <option value="mol/mL">mol/mL</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>摩尔质量 M</label>
+          <div class="row">
+            <input id="liquidM" type="number" min="0" step="any" placeholder="例如 60.05" />
+            <select id="liquidMUnit">
+              <option value="g/mol">g/mol</option>
+              <option value="mg/mmol">mg/mmol</option>
+              <option value="kg/mol">kg/mol</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>密度 ρ</label>
+          <div class="row">
+            <input id="liquidRho" type="number" min="0" step="any" placeholder="例如 1.05" />
+            <select id="liquidRhoUnit">
+              <option value="g/mL">g/mL</option>
+              <option value="g/L">g/L</option>
+              <option value="kg/L">kg/L</option>
+              <option value="kg/m3">kg/m³</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>配制体积 V</label>
+          <div class="row">
+            <input id="liquidV" type="number" min="0" step="any" placeholder="例如 100" />
+            <select id="liquidVUnit">
+              <option value="mL">mL</option>
+              <option value="L">L</option>
+              <option value="uL">μL</option>
+            </select>
+          </div>
+        </div>
+
+        <button onclick="calcLiquid()">计算吸取体积</button>
+
+        <div class="result" id="liquidResult">
+          <div class="result-title">结果</div>
+          <div class="result-main">--</div>
+          <div class="result-detail">公式：V液 = C × V × M / ρ</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>物质的量转质量</h2>
+        <p class="sub">已知物质的量和摩尔质量，计算对应的质量。</p>
+
+        <div class="field">
+          <label>物质的量 n</label>
+          <div class="row">
+            <input id="amountN" type="number" min="0" step="any" placeholder="例如 5" />
+            <select id="amountNUnit">
+              <option value="mol">mol</option>
+              <option value="mmol">mmol</option>
+              <option value="umol">μmol</option>
+              <option value="nmol">nmol</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>摩尔质量 M</label>
+          <div class="row">
+            <input id="amountM" type="number" min="0" step="any" placeholder="例如 58.44" />
+            <select id="amountMUnit">
+              <option value="g/mol">g/mol</option>
+              <option value="mg/mmol">mg/mmol</option>
+              <option value="kg/mol">kg/mol</option>
+            </select>
+          </div>
+        </div>
+
+        <button onclick="calcAmountMass()">计算质量</button>
+
+        <div class="result" id="amountResult">
+          <div class="result-title">结果</div>
+          <div class="result-main">--</div>
+          <div class="result-detail">公式：m = n × M</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="formula">
+      <h3>计算说明</h3>
+      <p><strong>固体：</strong>先将浓度统一为 mol/L、体积统一为 L、摩尔质量统一为 g/mol，得到质量 m，单位为 g。</p>
+      <p><strong>纯液体：</strong>先计算所需质量 m = C × V × M，再用 V液 = m / ρ 计算移取体积。</p>
+      <p><strong>物质的量转质量：</strong>先将物质的量统一为 mol、摩尔质量统一为 g/mol，得到质量 m，单位为 g。</p>
+      <p><strong>注意：</strong>这里默认液体为纯物质。如果是商业浓溶液，例如 37% 盐酸、98% 硫酸，还需要额外考虑质量分数。</p>
+      <p class="note">常用换算：1 L = 1000 mL = 1,000,000 μL；1 mol/L = 1000 mmol/L = 1,000,000 μmol/L。</p>
+    </section>
+  </main>
+
+  <script>
+    function getPositiveNumber(id) {
+      const value = Number(document.getElementById(id).value);
+      if (!Number.isFinite(value) || value <= 0) return null;
+      return value;
+    }
+
+    function concentrationToMolPerL(value, unit) {
+      const factors = {
+        "mol/L": 1,
+        "mmol/L": 1e-3,
+        "umol/L": 1e-6,
+        "mol/mL": 1000
+      };
+      return value * factors[unit];
+    }
+
+    function volumeToL(value, unit) {
+      const factors = {
+        "L": 1,
+        "mL": 1e-3,
+        "uL": 1e-6
+      };
+      return value * factors[unit];
+    }
+
+    function amountToMol(value, unit) {
+      const factors = {
+        "mol": 1,
+        "mmol": 1e-3,
+        "umol": 1e-6,
+        "nmol": 1e-9
+      };
+      return value * factors[unit];
+    }
+
+    function molarMassToGPerMol(value, unit) {
+      const factors = {
+        "g/mol": 1,
+        "mg/mmol": 1,
+        "kg/mol": 1000
+      };
+      return value * factors[unit];
+    }
+
+    function densityToGPerML(value, unit) {
+      const factors = {
+        "g/mL": 1,
+        "g/L": 1e-3,
+        "kg/L": 1000,
+        "kg/m3": 1e-3
+      };
+      return value * factors[unit];
+    }
+
+    function formatMass(g) {
+      if (g >= 1) return `${smart(g)} g`;
+      if (g >= 1e-3) return `${smart(g * 1000)} mg`;
+      if (g >= 1e-6) return `${smart(g * 1e6)} μg`;
+      return `${smart(g * 1e9)} ng`;
+    }
+
+    function formatVolumeML(mL) {
+      if (mL >= 1) return `${smart(mL)} mL`;
+      if (mL >= 1e-3) return `${smart(mL * 1000)} μL`;
+      return `${smart(mL * 1e6)} nL`;
+    }
+
+    function smart(num) {
+      if (!Number.isFinite(num)) return "--";
+      if (Math.abs(num) >= 1000) return num.toPrecision(6).replace(/\.0+$/, "");
+      if (Math.abs(num) >= 1) return Number(num.toFixed(4)).toString();
+      return Number(num.toPrecision(4)).toString();
+    }
+
+    function setResult(id, main, detail, isError = false) {
+      const box = document.getElementById(id);
+      box.querySelector(".result-main").innerHTML = isError ? `<span class="error">${main}</span>` : main;
+      box.querySelector(".result-detail").textContent = detail;
+    }
+
+    function calcSolid() {
+      const C = getPositiveNumber("solidC");
+      const M = getPositiveNumber("solidM");
+      const V = getPositiveNumber("solidV");
+
+      if (C === null || M === null || V === null) {
+        setResult("solidResult", "请填写所有正数输入", "所有输入值必须大于 0。", true);
+        return;
+      }
+
+      const cMolL = concentrationToMolPerL(C, document.getElementById("solidCUnit").value);
+      const mGmol = molarMassToGPerMol(M, document.getElementById("solidMUnit").value);
+      const vL = volumeToL(V, document.getElementById("solidVUnit").value);
+      const massG = cMolL * vL * mGmol;
+      const mmol = cMolL * vL * 1000;
+
+      setResult(
+        "solidResult",
+        formatMass(massG),
+        `物质的量 = ${smart(mmol)} mmol；质量 = ${smart(massG)} g`
+      );
+    }
+
+    function calcLiquid() {
+      const C = getPositiveNumber("liquidC");
+      const M = getPositiveNumber("liquidM");
+      const rho = getPositiveNumber("liquidRho");
+      const V = getPositiveNumber("liquidV");
+
+      if (C === null || M === null || rho === null || V === null) {
+        setResult("liquidResult", "请填写所有正数输入", "所有输入值必须大于 0。", true);
+        return;
+      }
+
+      const cMolL = concentrationToMolPerL(C, document.getElementById("liquidCUnit").value);
+      const mGmol = molarMassToGPerMol(M, document.getElementById("liquidMUnit").value);
+      const rhoGmL = densityToGPerML(rho, document.getElementById("liquidRhoUnit").value);
+      const vL = volumeToL(V, document.getElementById("liquidVUnit").value);
+
+      const massG = cMolL * vL * mGmol;
+      const liquidML = massG / rhoGmL;
+      const mmol = cMolL * vL * 1000;
+
+      setResult(
+        "liquidResult",
+        formatVolumeML(liquidML),
+        `物质的量 = ${smart(mmol)} mmol；所需质量 = ${smart(massG)} g；移取体积 = ${smart(liquidML)} mL`
+      );
+    }
+
+    function calcAmountMass() {
+      const n = getPositiveNumber("amountN");
+      const M = getPositiveNumber("amountM");
+
+      if (n === null || M === null) {
+        setResult("amountResult", "请填写所有正数输入", "所有输入值必须大于 0。", true);
+        return;
+      }
+
+      const nMol = amountToMol(n, document.getElementById("amountNUnit").value);
+      const mGmol = molarMassToGPerMol(M, document.getElementById("amountMUnit").value);
+      const massG = nMol * mGmol;
+
+      setResult(
+        "amountResult",
+        formatMass(massG),
+        `物质的量 = ${smart(nMol)} mol；质量 = ${smart(massG)} g`
+      );
+    }
+  </script>
+</body>
+</html>
